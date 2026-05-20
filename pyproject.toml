@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ── Project metadata ──────────────────────────────────────────────────────────
+
+[project]
+name = "openwikidataeditor"
+version = "0.1.0"
+description = "Open-source editor and toolkit for querying and editing Wikidata"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+
+dependencies = [
+    "httpx>=0.27",
+    "rich>=13.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=9.0",
+    "pytest-bdd>=7.0",
+    "pytest-cov>=5.0",
+    "coverage[toml]>=7.0",
+    # Linting & formatting
+    "ruff>=0.4",
+    # Type checking
+    "mypy>=1.10",
+    # Security
+    "bandit[toml]>=1.7",
+    "pip-audit>=2.7",
+    # Templates / YAML
+    "pyyaml>=6.0",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+owe = "openwikidataeditor.cli:main"
+
+[project.urls]
+Homepage   = "https://github.com/gbelbe/OpenWikidataEditor"
+Repository = "https://github.com/gbelbe/OpenWikidataEditor"
+Issues     = "https://github.com/gbelbe/OpenWikidataEditor/issues"
+
+# ── Hatchling ─────────────────────────────────────────────────────────────────
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openwikidataeditor"]
+
+# ── Pytest ────────────────────────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts   = "--tb=short"
+
+# ── Coverage ──────────────────────────────────────────────────────────────────
+
+[tool.coverage.run]
+source = ["src/openwikidataeditor"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@(abc\\.)?abstractmethod",
+]
+
+# ── Ruff ──────────────────────────────────────────────────────────────────────
+
+[tool.ruff]
+target-version = "py311"
+line-length    = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",
+    "B008",   # Typer CLI pattern
+    "B904",   # Typer Exit(1) pattern
+    "SIM108", # ternary operator — sometimes less readable
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+# ── Mypy ──────────────────────────────────────────────────────────────────────
+
+[tool.mypy]
+python_version         = "3.11"
+ignore_missing_imports = true
+warn_return_any        = false
+warn_unused_ignores    = false
+pretty                 = true
+
+# ── Bandit ────────────────────────────────────────────────────────────────────
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips        = [
+    "B101",  # assert — type-narrowing
+    "B110",  # try/except/pass — intentional fallbacks
+]
